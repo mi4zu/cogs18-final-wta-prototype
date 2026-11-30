@@ -1,3 +1,8 @@
+from wta_mode import classify_circuit, simulate_circuit
+from dataclasses import dataclass
+from statistics import mode
+import numpy as np 
+
 # testing simulate_circuit()
 
 def test_simulate_circuit():
