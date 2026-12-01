@@ -117,27 +117,61 @@ def classify_circuit(
         min_input_idx=min_input_idx
     )
 
-# Testing stuff
+def format_summary(label: str, results) -> str:
+    # this will format the results in a more clean and concise summary so that you don't have a stroke seeing what it does
+    reg_descriptions = {
+        "winner-takes-all": "WTA: Strongest neuron dominates, others suppressed.",
+        "loser-takes-all": "LTA: Weakest neuron dominates, others suppressed.",
+        "single-active": "Single Active: One neuron active, others below threshold.",
+        "all active": "All Active: All neurons above threshold.",
+        "inactive": "Silent network: All neurons below threshold.",
+        "multi-active": "Shared activity: Multiple neurons above threshold together."
+    }
+    outcome = reg_descriptions.get(results.regime, results.regime.title())
+    # puts things in human numbers
+    strongest_n = results.max_input_idx + 1
+    weakest_n = results.min_input_idx + 1
+    active_n = [i + 1 for i in results.active_indices]
+
+    if not active_n:
+        active_str = "0 active neurons"
+    else:
+        active_label = [f"Neuron {idx + 1}" for idx in results.active_indices]
+        active_str = ", ".join(active_label) if active_label else "0 active neurons"
+
+    # cleaning up floats
+    rates_lines = []
+    for i, rate in enumerate(results.steady_rate):
+        status = "active" if i in results.active_indices else "inactive/silent"
+        clean_rate = rate if status else 0.0
+        rates_lines.append(f"Neuron {i + 1}: {clean_rate:6.2f} spikes/s ({status})")
+        rates_block = "\n".join(rates_lines)
+
+    return (
+        f"Summary for {label}:\n"
+        f"Regime (Network Behavior): {outcome}\n"
+        f"Strongest Input Neuron: {strongest_n}\n"
+        f"Weakest Input Neuron: {weakest_n}\n"
+        f"Active Neurons: {active_str}\n"
+        f"Final Firing Rates:\n{rates_block}\n"
+    )
 
 if __name__ == "__main__":
-    test_inputs = [0.6, 1.1, 1.25, 0.85, 0.5]
+        test_inputs = np.array([0.8, 1.0, 1.2, 0.9, 0.5])
+        low_inputs = np.array([0.1, 0.1, 0.11, 0.1, 0.1])
 
     # Case 1: Excitatory WTA
-    res_wta = classify_circuit(test_inputs, mode="excitatory", w_self=1.2, w_inh=0.8)
-    print("Excitatory WTA:", res_wta)
-
-    # Case 2: Inhibitory LTA
-    res_lta = classify_circuit(test_inputs, mode="inhibitory", baseline=2.0, w_self=1.2, w_inh=0.8)
-    print("Inhibitory LTA:", res_lta)
-
-    # Case 3: Multi-active
-    res_multi = classify_circuit(test_inputs, mode="excitatory", w_self=1.1, w_inh=0.2)
-    print("Multi-active (aka Weak Inhibition):", res_multi)
-
-   # Case 4: Inactive
-    res_inactive = classify_circuit(test_inputs, mode="inhibitory", baseline=0.4, w_self=1.2, w_inh=0.8)
-    print("Inactive (aka Low Baseline):", res_inactive)
-
-for w_inh in [0.2, 0.5, 0.8, 1.5]:
-   res = classify_circuit([0.7, 1.0, 1.2], mode="excitatory", w_inh=w_inh)
-   print(f"w_inh={w_inh:<4} -> {res.regime} | Active: {res.active_indices}")
+        res_wta = classify_circuit(test_inputs, mode="excitatory", w_self=1.2, w_inh=0.8)
+        print(format_summary("Excitatory WTA", res_wta))
+    
+        # Case 2: Inhibitory LTA
+        res_lta = classify_circuit(test_inputs, mode="inhibitory", baseline=2.0, w_self=1.2, w_inh=0.8)
+        print(format_summary("Inhibitory LTA", res_lta))
+    
+        # Case 3: Multi-active
+        res_multi = classify_circuit(test_inputs, mode="excitatory", w_self=0.8, w_inh=0.05)
+        print(format_summary("Multi-active (aka Weak Inhibition)", res_multi))
+    
+       # Case 4: Inactive
+        res_inactive = classify_circuit(low_inputs, mode="inhibitory", baseline=0.02, w_self=1.2, w_inh=0.8)
+        print(format_summary("Inactive (aka Low Baseline)", res_inactive))
