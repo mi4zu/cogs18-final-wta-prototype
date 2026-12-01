@@ -1,20 +1,26 @@
 # cogs18-final-wta-prototype
 
-AS OF 11/29 NOT FINISHED -- HEY MIA YOU NEED TO ADD ANOTHER FUNCTION TO THIS SOON 
+* AS OF 12/01 - last function is added, but am going to add more comments + docs soon to guide through the mess) 
 (But this is basically the blurb I wanted to put on my requirements.txt, just assume that it's all done as you read this)
 
-Lateral inhibition and feature specialization are processes that are essentially the backbone for sensory processing in non-computer brains. We can simulate these processes through competitive neural networks. 
+In neuroscience, lateral inhibition and feature specialization are processes that are essentially the backbone for sensory processing in non-computer brains. Using math and computation, we can simulate these complex biological processes through competitive neural networks. So that is what I decided to do. 
 
-The main goals of my project are to 1) simulate a competitive neural network and 2) qualitatively classify what type of competitive neural network I'm working with based upon the quantitative inputs, where the functions complete the differential equation, crunch the numbers, and compare the max/min to 0 and 1 to determine what kind of network it is. 
-I tested for 5 different regimes: winner-takes-all, loser-takes-all, single-active, all-active, and multi-active. 
+Since the main goal of the final project is to "plan and write some code that solves a novel problem, one for which the solution is not pre-specified", the problem that my code is attempting to solve is to qualitatively define different neural network regimes based off the quantitative results of their simulations and to write some code that will place the results in a more digestible format and verify the results. To do this, I first simulated 5 neurons (making a circuit) following 5 different regimes: winner-takes-all, loser-takes-all, multi-active, and inactive. Then, I wrote functions to classify and then format the results, respectively. 
+
+The requirements are to have at least three functions. Here are mine: 
+- simulate_circuit()
+- classify_circuit()
+- format_summary()
+- test_simulation_circuit() (found in test_function.py exclusively)
 
 I imported a few packages to complete this: 
 - dataclasses
 - statistics
 - numpy
+
 * All import statements are included at the top of each code file they are relevant to.
 
-The creations and syntax of the functions themselves, the loops, asserts, unique variable types, and nested conditionals are all things we learned in class. The main equation used is a very simplified recurrent inhibition equation, which I derived from this link to a document on neural dynamics: 
+The creations and syntax of the functions themselves, the loops, asserts, unique variable types, and nested conditionals are all things we learned in class. There are various comments and docs throughout the main simulation file particularly to guide through my work and go a bit more in depth on what I'm trying to accomplish. The main equation used is a very simplified recurrent inhibition equation, which I derived from this link to a document on neural dynamics: 
 
 https://www.mcgill.ca/mathematical-physiology-lab/files/mathematical-physiology-lab/1984_mcm_uheiden_dynamics_recurrent_inhibition.pdf 
 
@@ -28,3 +34,4 @@ This project taught and reminded me just how critical it is to organize and outl
 Anywaaaays hope you enjoy! It's a silly thing but I've honestly been wanting to work on this stuff for a while and this class allowing us to choose a project gave me the motivation to actually try it. :3 
 
 Byebye~
+- Mia
