@@ -49,6 +49,7 @@ def simulate_circuit(
     n_neurons = len(inputs)
     n_steps = int(duration / dt)
 
+    # first checking to see if mode is excitatory or inhibitory; changes how the net input is calculated
     if mode == "excitatory":
      net_input = inputs
     elif mode == "inhibitory":
@@ -57,11 +58,12 @@ def simulate_circuit(
         raise ValueError("Mode must be 'excitatory' or 'inhibitory'")
 
     rates = np.zeros((n_steps, n_neurons))
-    r_inh = 0.0 
-    relu = lambda x: np.maximum(0.0, x)
-
+    r_inh = 0.0 # inhibitory firing rate, begins at 0
+    relu = lambda x: np.maximum(0.0, x) # models firing-rate threshold of biological neurons
+     # if total net_input is negative, clamped at 0; if positive, response scales linearly with inputs
+    
     for t in range(n_steps - 1):
-        dr = (-rates[t] + relu(net_input + w_self * rates[t] - w_inh * r_inh)) / tau
+        dr = (-rates[t] + relu(net_input + w_self * rates[t] - w_inh * r_inh)) / tau # dr is derivative of the firing rate, short for dr/dt
         dr_inh = (-r_inh + np.sum(rates[t])) / tau_inh
         rates[t + 1] = rates[t] + dt * dr
         r_inh = r_inh + dt * dr_inh
@@ -70,6 +72,7 @@ def simulate_circuit(
     
     return time, rates
 
+# now that we've actually made our circuit, we're going to classify it based off the outputs time, rates
 def classify_circuit(
       inputs: list[float] | np.ndarray,
       active_threshold: float = 0.1,
@@ -83,26 +86,29 @@ def classify_circuit(
     steady_rate = np.mean(rates[-tail:], axis=0)
     
     active_indices = np.where(steady_rate > active_threshold)[0].tolist()
-    max_idx = int(np.argmax(inputs))
+    max_idx = int(np.argmax(inputs)) # finding the minimums and maximums of the inputs
     min_idx = int(np.argmin(inputs))
-    
+
+    # I should mention: these values are between 0 and 1 because many of my inputs used to simulate the circuits are floats in between 0 and 1 and have to add up to that.
+    # These comments may seem redundant, but I want to ensure that my logic is made as clear as possible
     if len(active_indices) == 0:
-        regime = "inactive"
+        regime = "inactive" # when the steady rate is == threshold, the circuit is considered inactive and no winner is declared
         winner_index = None
-    elif len(active_indices) == 1:
-        winner_index = active_indices[0]
+    elif len(active_indices) == 1: 
+        winner_index = active_indices[0] # when the steady rate is > threshold, it will add the result to the list of active indices
+        # the max/mins that are added to the list of active indices determines the winner as WTA/LTA
         if winner_index == max_idx:
             regime = "winner-takes-all"
         elif winner_index == min_idx:
             regime = "loser-takes-all"
         else:
-            regime = "single-active"
+            regime = "single-active" # if there is no LTA or WTA, then the circuit is considered single-active and no winner is declared
             winner_index = None
     elif len(active_indices) == len(inputs):
-        regime = "all active"
+        regime = "all active" # if all of the inputs are added to the list then the circuit is considered all active and no winner is declared
         winner_index = None
     else:
-       regime = "multi-active"
+       regime = "multi-active" # if multiple (but not all) inputs are added to the list then the circuit is considered multi-active and no winner is declared
        winner_index = None
 
     max_input_idx = int(np.argmax(inputs))
@@ -115,7 +121,7 @@ def classify_circuit(
         winner_index=winner_index,
         max_input_idx=max_input_idx,
         min_input_idx=min_input_idx
-    )
+    ) # these results are returnning basically all of the variables we just calculated + declaring the regime of the circuit based on the neverending conditional statements
 
 def format_summary(label: str, results) -> str:
     # this will format the results in a more clean and concise summary so that you don't have a stroke seeing what it does
@@ -140,11 +146,11 @@ def format_summary(label: str, results) -> str:
         active_str = ", ".join(active_label) if active_label else "0 active neurons"
 
     # cleaning up floats
-    rates_lines = []
+    rates_lines = [] # creating a new, empty list to hold our rates
     for i, rate in enumerate(results.steady_rate):
         status = "active" if i in results.active_indices else "inactive/silent"
         clean_rate = rate if status else 0.0
-        rates_lines.append(f"Neuron {i + 1}: {clean_rate:6.2f} spikes/s ({status})")
+        rates_lines.append(f"Neuron {i + 1}: {clean_rate:6.2f} spikes/s ({status})") #6.2f is just a formatting code to make the numbers look clean and allow for 2 decimal places
         rates_block = "\n".join(rates_lines)
 
     return (
@@ -154,11 +160,12 @@ def format_summary(label: str, results) -> str:
         f"Weakest Input Neuron: {weakest_n}\n"
         f"Active Neurons: {active_str}\n"
         f"Final Firing Rates:\n{rates_block}\n"
-    )
+    ) # this is actually making the summary, and below it goes all of the actual numbers
 
+# main execution block to run the tests and print the summaries for each case
 if __name__ == "__main__":
-        test_inputs = np.array([0.8, 1.0, 1.2, 0.9, 0.5])
-        low_inputs = np.array([0.1, 0.1, 0.11, 0.1, 0.1])
+        test_inputs = np.array([0.8, 1.0, 1.2, 0.9, 0.5]) # this array gives neuron 3 strongest, and neuron 5 weakest to test all non-silent cases
+        low_inputs = np.array([0.1, 0.1, 0.11, 0.1, 0.1]) # this array has extremely low numbers to test the silent case
 
     # Case 1: Excitatory WTA
         res_wta = classify_circuit(test_inputs, mode="excitatory", w_self=1.2, w_inh=0.8)
