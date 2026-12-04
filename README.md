@@ -1,8 +1,5 @@
 # cogs18-final-wta-prototype
 
-* AS OF 12/01 - last function is added, but am going to add more comments + docs soon to guide through the mess) 
-(But this is basically the blurb I wanted to put on my requirements.txt, just assume that it's all done as you read this)
-
 In neuroscience, lateral inhibition and feature specialization are processes that are essentially the backbone for sensory processing in non-computer brains. Using math and computation, we can simulate these complex biological processes through competitive neural networks. So that is what I decided to do. 
 
 Since the main goal of the final project is to "plan and write some code that solves a novel problem, one for which the solution is not pre-specified", the problem that my code is attempting to solve is to qualitatively define different neural network regimes based off the quantitative results of their simulations and to write some code that will place the results in a more digestible format and verify the results. To do this, I first simulated 5 neurons (making a circuit) following 5 different regimes: winner-takes-all, loser-takes-all, multi-active, and inactive. Then, I wrote functions to classify and then format the results, respectively. 
