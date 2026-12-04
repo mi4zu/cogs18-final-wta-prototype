@@ -1,4 +1,4 @@
-from wta_mode import classify_circuit, simulate_circuit
+from circuit_final_script import classify_circuit, simulate_circuit
 from dataclasses import dataclass
 from statistics import mode
 import numpy as np 
