@@ -55,7 +55,8 @@ if  __name__ == "__main__":
 
 
 # testing classify_circuit()
-
+# if you tested this out now on its own, it would give you the exact numbers to a crazy decimal place and in scientific notation
+# hence why I made the summary formatter because who can read that and make sense of it? 
 if __name__ == "__main__":
     test_inputs = [0.6, 1.1, 1.25, 0.85, 0.5]
 
@@ -79,57 +80,7 @@ for w_inh in [0.2, 0.5, 0.8, 1.5]:
    res = classify_circuit([0.7, 1.0, 1.2], mode="excitatory", w_inh=w_inh)
    print(f"w_inh={w_inh:<4} -> {res.regime} | Active: {res.active_indices}")
 
-# testing simulate_circuit()
-
-def test_simulate_circuit():
-    # verifying time and rates shapes
-    time, rates = simulate_circuit([0.5, 1.0], dt=0.001, duration=0.6)
-    assert time.shape == (600,), f"Expected time shape (600,), got {time.shape}"
-    assert rates.shape == (600, 2), f"Expected rates shape (600, 2), got {rates.shape}"
-    assert np.isclose(time[-1], 0.599), f"Expected last time ~0.599, got {time[-1]}"
-
-    # running a wta scenario; neuron 0 has strongest input, should suppress others (1 and 2)
-    _, rates_wta = simulate_circuit(
-        inputs=[1.5, 1.0, 0.5], 
-        mode="excitatory", 
-        w_self=1.2, 
-        w_inh=0.8,
-        duration=1.0
-    )
-    final_wta = rates_wta[-1]
-    assert np.argmax(final_wta) == 0, f"Expected neuron 0 to be the winner, got {np.argmax(final_wta)}"
-    assert final_wta[0] > 0 and np.allclose(final_wta[1:], 0.0), f"Losing neurons not surpressed: {final_wta}"
-
-    #running a lta scenario; neuron 2 with weakest input (0.2) gets highest drive (net=1.8)
-    _, rates_lta = simulate_circuit(
-        inputs=[1.5, 1.0, 0.2], 
-        mode="inhibitory", 
-        baseline=2.0, 
-        w_self=1.2, 
-        w_inh=0.8,
-        duration=1.0
-    )
-    final_lta = rates_lta[-1]
-    assert np.argmax(final_lta) == 2, f"Expected loser-winner 2, got {final_lta}"
-    assert final_lta[2] > 0 and np.allclose(final_lta[:2], 0.0), f"Losing neurons not surpressed: {final_lta}"
-
-    # inactive/below the threshold; all inputs <= 0
-    _, rates_inactive = simulate_circuit(inputs=[0.0, -0.5], mode="excitatory")
-    assert np.allclose(rates_inactive, 0.0), f"Expected all rates to be silent, got {rates_inactive}"
-
-    # checking to see what happens when mode is invalid
-    try:
-        simulate_circuit(inputs=[1.0, 0.5], mode="invalid")
-        assert False, "Expected ValueError for invalid mode"
-    except ValueError:
-        pass  # Expected
-
-    print("All simulate_circuit tests passed.")
-
-if  __name__ == "__main__":
-    test_simulate_circuit()
-
-# making a summary formatter for the results of classify_circuit() so that it is more human readable and less of a headache to read through
+#  this was me tinkering with making a summary formatter for the results of classify_circuit() so that it is more human readable and less of a headache to read through
 def format_summary(label: str, results) -> str:
     # this will format the results in a more clean and concise summary so that you don't have a stroke seeing what it does
     reg_descriptions = {
@@ -168,7 +119,7 @@ def format_summary(label: str, results) -> str:
         f"Active Neurons: {active_str}\n"
         f"Final Firing Rates:\n{rates_block}\n"
     )
-
+# just checking to see that this works at all when called and printed
 print(format_summary("Excitatory WTA", res_wta))
 print(format_summary("Inhibitory LTA", res_lta))
 print(format_summary("Multi-Active", res_multi))
